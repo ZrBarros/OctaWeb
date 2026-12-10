@@ -105,6 +105,20 @@ class ContentRepository:
         query = select(Resultado).options(joinedload(Resultado.modalidade), joinedload(Resultado.evento)).where(*filters).order_by(order).offset((page - 1) * page_size).limit(page_size)
         return list(self.db.scalars(query).unique()), total
 
+    def results_for_stats(self, championship: str | None, year: int | None) -> list[Resultado]:
+        filters = []
+        if championship:
+            filters.append(func.lower(func.trim(Resultado.campeonato)) == championship.strip().lower())
+        if year:
+            filters.append(func.extract("year", Resultado.data) == year)
+        query = select(Resultado).options(joinedload(Resultado.modalidade)).where(*filters).order_by(Resultado.data.asc(), Resultado.id.asc())
+        return list(self.db.scalars(query).unique())
+
+    def stats_filter_options(self) -> tuple[list[str], list[int]]:
+        championships = self.db.scalars(select(func.trim(Resultado.campeonato)).where(Resultado.campeonato.is_not(None), func.trim(Resultado.campeonato) != "").distinct().order_by(func.trim(Resultado.campeonato)))
+        years = self.db.scalars(select(func.extract("year", Resultado.data)).distinct().order_by(func.extract("year", Resultado.data).desc()))
+        return list(championships), [int(value) for value in years]
+
     def result_by_id(self, item_id: int) -> Resultado | None:
         return self.db.scalar(select(Resultado).options(joinedload(Resultado.modalidade), joinedload(Resultado.evento)).where(Resultado.id == item_id))
 
