@@ -1,6 +1,6 @@
 # Documentação de desenvolvimento — Octacore
 
-**Última atualização:** 25/11/2026
+**Última atualização:** 10/12/2026
 
 **Estado:** MVP full stack integrado; backend Python/FastAPI ativo no Docker Compose e banco preservado, com limitações de schema documentadas
 
@@ -16,7 +16,7 @@ O site reúne informações da atlética, notícias, modalidades, agenda, mural 
 - **Backend implementado:** Python 3.13, FastAPI, SQLAlchemy 2, Pydantic e psycopg, em `backend-python/`; a pasta antiga `backend/`, com Fastify, foi removida.
 - **Banco:** PostgreSQL no schema `octacore`; as tabelas existentes são preservadas, e a API cria idempotentemente `presenca_evento` para confirmações de presença, `favorito_evento` para eventos salvos e `foto_mural` para a galeria administrativa.
 - **Integração real:** autenticação, conteúdo público, administração, uploads, estoque, pedidos e presenças em eventos.
-- **Ainda demonstrativo:** pagamento, ranking, estatística individual e atividades administrativas. Presenças e favoritos em eventos persistem por usuário autenticado.
+- **Ainda demonstrativo:** pagamento, estatística individual e atividades administrativas. Presenças e favoritos em eventos persistem por usuário autenticado.
 
 Os documentos de planejamento originais ficam em `assets/` apenas no ambiente local; a pasta é ignorada pelo Git. Esta página registra o estado **implementado**; ideias desses documentos só passam para “pronto” depois de aparecerem no código e serem verificadas.
 
@@ -51,7 +51,7 @@ A separação é validada pela API em cada rota protegida. A interface também r
 | `/noticias` e `/noticias/[slug]` | Lista com filtro por categoria e página individual de cada notícia; no mobile, os filtros ocupam um seletor compacto. A lista e o detalhe compartilham o gradiente da navbar. O detalhe mostra a capa cadastrada sem bloco vazio quando não existe foto e alinha à capa cartões compactos de outras notícias. | **Integração real:** notícias e capas vêm do PostgreSQL/API; o efeito de vidro, o gradiente e a disposição dos cartões são somente de interface |
 | `/modalidades` e `/modalidades/[slug]` | Lista e páginas de modalidades, horários, responsáveis, elenco, resultados e próximos eventos disponíveis. Ambas compartilham o fundo contínuo com a navbar e cartões roxos translúcidos discretos; imagens cadastradas aparecem na lista e no detalhe, enquanto modalidades sem imagem não reservam uma área vazia. Os cards da lista são inteiros clicáveis. | **Integração real:** dados e imagens da API; fundo, cartões e navegação ampliada são tratamento de interface |
 | `/atletas/[slug]` | Perfil público de João Silva, com modalidade, camisa, estatísticas e resultados recentes. | **Prévia visual:** dados de exemplo; foto pendente |
-| `/ranking` | Indicadores da temporada, classificação geral e aproveitamento por modalidade. Acesso pela página de Modalidades. Fundo contínuo com a navbar, cartões translúcidos discretos e aviso de números ilustrativos. | **Prévia visual:** números de exemplo, sem cálculo automático ou integração com a API; o tratamento visual é somente de interface |
+| `/ranking` | Jogos, vitórias, empates, derrotas, aproveitamento geral, pontos feitos/sofridos e saldo; desempenho por adversário e aproveitamento por modalidade, com filtros por campeonato e temporada. Acesso pela página de Modalidades. | **Integração real:** números calculados pela API (`GET /api/v1/results/stats`) a partir da tabela `resultado`; mudam assim que um resultado é cadastrado, editado ou removido no admin |
 | `/agenda` | A lista mostra eventos futuros e os ocorridos há no máximo sete dias, em ordem cronológica, com filtro por categoria. O calendário mensal permite consultar também os eventos anteriores e abrir seus detalhes. A página busca todas as páginas de eventos da API. | **Integração real:** lista e calendário usam eventos da API/PostgreSQL; ocultar eventos antigos da lista é regra de apresentação, sem exclusão no banco |
 | `/agenda/[slug]` | Detalhe do evento, placar quando há resultado vinculado e lista atualizada de confirmações. Usuários autenticados podem confirmar ou cancelar presença e favoritar/desfavoritar; após login retornam ao evento solicitado. | **Integração real:** conteúdo, resultado vinculado, presença e favoritos por conta/evento no PostgreSQL |
 | `/mural`, `/mural/historia`, `/mural/integrantes`, `/mural/conquistas` | Apresentação da atlética, história, integrantes e conquistas; filtro compacto na lista. As telas do Mural compartilham um fundo contínuo com a navbar e superfícies roxas discretas. A História ordena os marcos por ano. Conquistas mostra estado vazio quando não há títulos; a galeria mostra apenas fotos cadastradas e estado vazio quando não há fotos. | **Integração real:** história, integrantes, conquistas e galeria vêm da API/PostgreSQL; o upload de fotos de até 6 MB foi confirmado no Docker pelo usuário. Gradiente e cartões são apenas interface |
@@ -72,7 +72,7 @@ A separação é validada pela API em cada rota protegida. A interface também r
 | `/admin/integrantes` | Busca, cadastro, edição, remoção e foto; nome e curso são obrigatórios, função e Instagram opcionais. Cartões e formulário seguem as superfícies do painel. | **Integração real:** altera mural público |
 | `/admin/mural` | Gestão de conquistas, marcos históricos e fotos da galeria; marcos são exibidos por ano e não pedem ordem manual. A aba Fotos permite adicionar, trocar e remover imagens, com descrição obrigatória e legenda opcional. | **Integração real:** História e Conquistas existentes usam PostgreSQL; a nova gestão de fotos está conectada no código, com persistência real ainda pendente de teste no Docker |
 | `/admin/resultados` | Busca, filtros, cadastro, edição e remoção; campeonato é opcional. O vínculo de resultado aceita apenas eventos do tipo Jogo ou Treino. O formulário permite marcar um resultado para destaque na Home; somente um pode estar marcado. A tabela identifica o selecionado. | **Integração real:** API valida o tipo do evento e persiste resultados e escolha do destaque no PostgreSQL |
-| `/admin/pedidos` | Busca, filtros, itens e transições válidas de status; tabela, cartões móveis e detalhes seguem as superfícies do painel. | **Integração real:** gerencia pedidos; notificações ao cliente não existem |
+| `/admin/pedidos` | Busca, filtros, itens e transições válidas de status; tabela, cartões móveis e detalhes seguem as superfícies do painel. | **Integração real:** gerencia pedidos e avisa o cliente por e-mail a cada mudança de status quando o SMTP está configurado |
 | `/admin/usuarios` | Busca, filtro, edição de dados/perfil e exclusão controlada; usa os cartões e formulários compartilhados do painel. | **Integração real:** gerencia contas; impede autoexclusão e autorrebaixamento administrativo |
 
 “Interface pronta” indica que a página foi construída no front end, não que seu conteúdo esteja aprovado para publicação ou conectado à API.
@@ -86,7 +86,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-O site fica em `http://localhost:3000`, o Swagger em `http://localhost:3333/docs` e a saúde da API em `http://localhost:3333/health`. O serviço `api` usa `backend-python/`; a instância opcional `api-python` na porta 3334 pode permanecer parada. A conexão externa ao PostgreSQL usa `localhost:5433`.
+O site fica em `http://localhost:3000`, o Swagger em `http://localhost:3333/docs`, a saúde da API em `http://localhost:3333/health` e a caixa de e-mails de teste (Mailpit) em `http://localhost:8025`. O Mailpit captura os e-mails de status de pedido e de redefinição de senha sem entregá-los de verdade. Fora do Docker, para usar um servidor de teste sem TLS, configure `SMTP_HOST`, `SMTP_PORT` e `SMTP_STARTTLS=false` no `.env` da API. O serviço `api` usa `backend-python/`; a instância opcional `api-python` na porta 3334 pode permanecer parada. A conexão externa ao PostgreSQL usa `localhost:5433`.
 
 Para desenvolver somente o frontend, com API e banco já disponíveis, execute a partir da pasta `frontend`:
 
@@ -118,12 +118,12 @@ Se a prévia não abrir, confira se o servidor iniciado por `npm run dev` contin
 | `frontend/src/lib/cart.ts` | Seleção do carrinho no navegador; a API revalida produto, variação, preço e estoque no checkout. |
 | `backend-python/app/routers/`, `services/` e `repositories/` | Rotas FastAPI, regras de negócio e acesso SQLAlchemy de autenticação, conteúdo, loja e administração. |
 | `backend-python/app/models.py` | Mapeamento SQLAlchemy fiel às 14 tabelas; não cria migrações. |
-| `backend-python/tests/` | Testes Pytest de validação, tokens e bcrypt. |
+| `backend-python/tests/` | Testes Pytest de validação, tokens, bcrypt e cálculo das estatísticas esportivas. |
 | `docker-compose.yml` | Frontend, API e PostgreSQL com health checks. |
 | `frontend/src/components/auth-form.tsx` | Formulário compartilhado pelas telas de login e cadastro. |
 | `frontend/src/data/account.ts` | Legado visual; conta e pedidos integrados não usam mais estes valores. |
 | `frontend/src/data/athletes.ts` | Perfil esportivo demonstrativo e resultados recentes do atleta no Figma. |
-| `frontend/src/data/ranking.ts` | Indicadores, classificação e aproveitamento demonstrativos do quadro de ranking. |
+| `backend-python/app/services/stats.py` | Cálculo do ranking e das estatísticas esportivas (`/api/v1/results/stats`), independente do banco e coberto por `tests/test_stats.py`. |
 | `frontend/src/data/event-details.ts` | Referência visual legada do detalhe; as confirmações reais de presença vêm da API. |
 | `frontend/src/components/site-chrome.tsx` | Exibe cabeçalho e rodapé públicos nas rotas do site; omite ambos na área `/admin`, que usa estrutura própria. |
 | `frontend/src/data/admin.ts` | Referência visual legada; dashboard integrado usa métricas da API. |
@@ -147,7 +147,7 @@ Notícias, produtos, estoque, modalidades, horários, agenda, integrantes, resul
 | Confirmações de presença em evento | API `/api/v1/events/<slug>/attendance` e PostgreSQL; `frontend/src/data/event-details.ts` permanece como referência visual legada |
 | Eventos favoritos | API `/api/v1/events/favorites` e `/api/v1/events/<slug>/favorite`, tabela `favorito_evento`; lista em `/minha-conta` |
 | Perfil e estatísticas do atleta | `frontend/src/data/athletes.ts` |
-| Ranking e estatísticas esportivas gerais | `frontend/src/data/ranking.ts` |
+| Ranking e estatísticas esportivas gerais | Calculados dos resultados em `/admin/resultados`; regra em `backend-python/app/services/stats.py` |
 | Indicadores, gráfico e atividades do painel | `frontend/src/data/admin.ts` |
 | Linhas iniciais do mural administrativo | `frontend/src/data/admin-news.ts` |
 | Linhas iniciais da gestão demonstrativa de produtos | `frontend/src/data/admin-products.ts` |
@@ -191,13 +191,13 @@ O cabeçalho consulta um estado compartilhado de autenticação: visitantes abre
 
 `/admin/resultados` consulta e persiste partidas ligadas a uma modalidade cadastrada e, opcionalmente, a um evento do tipo Jogo ou Treino sem resultado. A API impede vínculos com outros tipos e impede mudar um evento com resultado para outro tipo. Busca, filtros, CRUD e cálculo de vitória/empate/derrota continuam na interface; a tabela pode rolar horizontalmente em telas estreitas.
 
-`/admin/pedidos` lista os pedidos criados pelo checkout e seus itens com preço congelado. A API aceita somente transições válidas de status; cancelamento devolve estoque uma única vez. A interface não envia notificações ao cliente porque não há entidade ou integração para isso.
+`/admin/pedidos` lista os pedidos criados pelo checkout e seus itens com preço congelado. A API aceita somente transições válidas de status; cancelamento devolve estoque uma única vez. A cada mudança de status, a API envia ao dono do pedido um e-mail (texto e HTML) com o novo status, uma explicação da etapa, os itens, o total e o link para `/meus-pedidos` (ou `/meus-pedidos#historico` em Entregue e Cancelado). Em “Disponível para retirada”, o texto muda conforme a forma de retirada (campus ou a combinar). O envio roda em segundo plano (`BackgroundTasks` do FastAPI) depois da resposta, e uma falha no SMTP é registrada em log sem desfazer a mudança de status. A resposta de `PATCH /api/v1/admin/orders/{id}/status` traz `meta.emailAgendado`, e o painel informa se o cliente será avisado ou se o SMTP está desativado. A montagem da mensagem fica em `backend-python/app/services/order_notifications.py`, coberta por `tests/test_order_notifications.py`. Não há tabela de histórico de notificações.
 
 `/admin/usuarios` lista e filtra contas, permite atualizar nome, e-mail, curso e perfil, e oferece exclusão quando os relacionamentos do banco permitem. A própria conta administrativa não pode ser excluída nem perder o perfil `ADMIN`.
 
 `/atletas/joao-silva` segue o quadro `octacore-perfil-atleta` do Figma: perfil de João Silva, Futsal Masculino, camisa 10, quatro estatísticas e três resultados recentes. O elenco da página de Futsal agora leva ao perfil; a posição exibida foi alinhada ao protótipo como “Ala”. A foto do quadro não está nos arquivos fornecidos, então as iniciais “JS” ocupam seu espaço provisoriamente. Os números são exemplos em `data/athletes.ts`, independentes dos resultados administrativos e do perfil de conta; **não há atualização automática nem integração com backend**. Esta é uma página pública de atleta, distinta de `/minha-conta`.
 
-`/ranking` segue o quadro `octacore-ranking-estatisticas` do Figma: quatro indicadores da temporada, três posições no Campeonato Universitário e barras de aproveitamento para Futsal, Basquete, Voleibol e Handebol. O link “Ver ranking e estatísticas” em `/modalidades` leva à página. Os valores estão em `data/ranking.ts` e são exemplos independentes das partidas em `data/admin-results.ts` e do perfil do atleta; **não são calculados a partir de resultados nem sincronizados com o backend**.
+`/ranking` segue o quadro `octacore-ranking-estatisticas` do Figma e é calculado a partir dos resultados cadastrados em `/admin/resultados`. A rota pública `GET /api/v1/results/stats` aceita os filtros opcionais `championship` (nome do campeonato, sem diferenciar maiúsculas) e `year` (ano da partida) e devolve `resumo`, `porModalidade`, `porAdversario` e as opções de filtro existentes. A regra fica em `backend-python/app/services/stats.py`: vitória vale 3 pontos, empate 1 e derrota 0; aproveitamento = pontos ganhos ÷ (3 × jogos), com uma casa decimal. Modalidades e adversários são ordenados por pontos, aproveitamento, saldo e número de jogos. Adversários escritos com maiúsculas ou espaços diferentes são agrupados e exibidos com a grafia mais usada. O quadro “Campeonato Universitário – Geral” do Figma foi substituído por “Desempenho por adversário”, porque o banco guarda apenas os jogos da Octacore e não permite montar a tabela de outras atléticas. O link “Ver ranking e estatísticas” em `/modalidades` leva à página.
 
 `/agenda/treino-volei-octacore` segue o quadro `octacore-evento-presenca` do Figma. A imagem de capa foi exportada do próprio protótipo para `public/images/treino-volei-hero.png`. O treino foi acrescentado à Agenda e seu cartão abre o detalhe. Usuários autenticados confirmam/cancelam presença, identificada pela conta, e veem a lista real; a restrição única por usuário/evento evita duplicatas. A API cria as tabelas `presenca_evento` e `favorito_evento` com `checkfirst` na inicialização, sem recriar nem alterar as tabelas pré-existentes. A autenticação é exigida para alterar presença ou favorito, e visitantes são direcionados ao login com retorno ao evento. Os favoritos aparecem em Minha Conta. Dados de presença do protótipo (18 confirmações e cinco nomes) não são tratados como registros reais.
 
@@ -205,8 +205,8 @@ A navegação administrativa mantém o comportamento responsivo anterior. A navb
 
 ## 7. Próximos passos
 
-1. Configurar e validar SMTP real; os demais fluxos do Compose, banco, autenticação, conteúdo, pedido/estoque e uploads já foram exercitados contra PostgreSQL.
-2. Planejar evolução de schema para refresh/reset tokens revogáveis, rascunhos, auditoria, estatísticas/classificação e, se necessário, pagamento/notificações.
+1. Configurar e validar SMTP real para produção (no desenvolvimento, o Mailpit do Compose recebe os e-mails); os demais fluxos do Compose, banco, autenticação, conteúdo, pedido/estoque e uploads já foram exercitados contra PostgreSQL.
+2. Planejar evolução de schema para refresh/reset tokens revogáveis, rascunhos, auditoria, estatísticas individuais de atletas e, se necessário, pagamento e histórico de notificações.
 3. Revisar acessibilidade/responsividade em dispositivos físicos e substituir placeholders pelas imagens aprovadas. Avaliar os cards de vidro em Notícias antes de levar o estilo a outras telas.
 
 Esta ordem pode mudar por decisão da equipe; registre a decisão abaixo quando acontecer.
@@ -223,12 +223,24 @@ Esta ordem pode mudar por decisão da equipe; registre a decisão abaixo quando 
 - Login, cadastro, refresh, logout e recuperação de senha são reais. A recuperação só envia e-mail quando SMTP é configurado; sem tabela de token, reset e refresh não têm revogação individual no servidor.
 - “Minha Conta” e “Meus Pedidos” usam sessão, perfil, troca de senha e pedidos reais. O cabeçalho acompanha login, atualização de nome e logout sem depender da rota atual.
 - O perfil público do atleta também usa dados fixos e não compartilha ainda estatísticas com as outras páginas.
-- O ranking público usa números fixos do Figma e não é recalculado a partir das partidas do painel ou das estatísticas individuais.
+- O ranking público é calculado dos resultados cadastrados; não há classificação contra outras atléticas, porque o schema registra apenas partidas da Octacore. Estatísticas individuais de atletas continuam fixas.
 - Favoritos e presenças em eventos são vinculados às contas autenticadas no banco e não reutilizam os números ou nomes demonstrativos do Figma.
 - O painel exige `ADMIN` e persiste notícias, produtos, estoque, eventos, integrantes, resultados e status de pedidos. Atividades recentes não são fabricadas: permanecem vazias sem uma tabela de auditoria.
 - Os quadros de login e cadastro do Figma usam cartões centralizados sobre fundo roxo escuro; os formulários foram ajustados a essa estrutura. O rodapé mantém a alteração posterior solicitada para “Comunidade acadêmica”.
 
 ## 9. Histórico de desenvolvimento
+
+### 10/12/2026 — E-mail ao cliente quando o status do pedido muda
+
+- `PATCH /api/v1/admin/orders/{id}/status` passou a agendar, depois da resposta, um e-mail ao cliente com o novo status, itens, total e link para Meus Pedidos. Falhas de SMTP não afetam o pedido. Nova configuração `SMTP_STARTTLS` (padrão `true`) para servidores de teste sem TLS; `MailService.send` passou a ser compartilhado com a redefinição de senha.
+- `/admin/pedidos` informa se o cliente será avisado. `docker-compose.yml` ganhou o serviço `mailpit` (interface em `http://localhost:8025`, SMTP na porta 1025), já ligado à API.
+- Verificação: `pytest` (23 testes, 8 novos em `tests/test_order_notifications.py`), `ruff` nos arquivos alterados, `tsc --noEmit` e `eslint` passaram. Fluxo conferido no navegador: login admin, pedido #1 alterado para Confirmado, mensagem no painel e e-mail recebido em uma caixa SMTP local de teste. O serviço Mailpit do Compose não foi executado, porque a máquina da verificação não tinha Docker.
+
+### 10/12/2026 — Ranking e estatísticas calculados a partir dos resultados
+
+- Nova rota pública `GET /api/v1/results/stats`, com filtros `championship` e `year`, e serviço `app/services/stats.py` com resumo geral, desempenho por modalidade e por adversário. Sem alteração de schema.
+- `/ranking` deixou de usar `frontend/src/data/ranking.ts` (removido) e passou a consumir a API, com filtros de campeonato e temporada, estados de carregamento, erro e vazio, e links para as modalidades.
+- Verificação: `pytest` (15 testes, 6 novos em `tests/test_stats.py`), `ruff` nos arquivos alterados, `tsc --noEmit` e `eslint` passaram. API e frontend executados contra PostgreSQL local com `01_schema.sql`, `02_seed.sql` e `03_update_history_2026.sql`, mais resultados de teste; filtros, estado vazio e layout de celular conferidos no navegador. Build no Docker não executado.
 
 ### 26/11/2026 — Vínculo de resultados apenas com jogos e treinos
 

@@ -36,6 +36,12 @@ services:
       UPLOAD_DIR: /app/uploads
       MAX_UPLOAD_BYTES: 6291456
       PASSWORD_RESET_URL: http://localhost:3000/redefinir-senha
+      # E-mails (status de pedido e redefinição de senha) vão para o Mailpit: http://localhost:8025
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      SMTP_SECURE: "false"
+      SMTP_STARTTLS: "false"
+      SMTP_FROM: Octacore <nao-responda@octacore.local>
     ports:
       - "3333:3333"
     volumes:
@@ -43,11 +49,20 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3333/health')"]
       interval: 10s
       timeout: 5s
       retries: 10
+
+  # Caixa de entrada de teste: captura os e-mails enviados pela API, sem entregá-los de verdade.
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
 
   frontend:
     build:

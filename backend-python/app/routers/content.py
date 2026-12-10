@@ -12,6 +12,7 @@ from app.repositories.content import ContentRepository
 from app.schemas import AchievementInput, EventInput, GalleryPhotoInput, MemberInput, MilestoneInput, ModalityInput, NewsInput, ResultInput
 from app.serializers import achievement, event, gallery_photo, member, milestone, modality, news, sports_result
 from app.services.content import ContentService
+from app.services.stats import Partida, calcular_estatisticas
 from app.utils import page_result
 
 public_router = APIRouter(prefix="/api/v1", tags=["Conteúdo"])
@@ -185,6 +186,15 @@ def list_results(db: DbSession, page: int = 1, pageSize: int = 20, search: str |
 def get_featured_result(db: DbSession) -> dict:
     item = ContentRepository(db).featured_result()
     return {"data": sports_result(item) if item else None}
+
+
+@public_router.get("/results/stats")
+def get_results_stats(db: DbSession, championship: str | None = None, year: Annotated[int | None, Query(ge=1900, le=2100)] = None) -> dict:
+    repository = ContentRepository(db)
+    items = repository.results_for_stats(championship, year)
+    matches = (Partida(item.modalidade_id, item.modalidade.nome, item.modalidade.slug, item.adversario, item.placar_octa, item.placar_adversario) for item in items)
+    championships, years = repository.stats_filter_options()
+    return {"data": {**calcular_estatisticas(matches), "filtros": {"campeonatos": championships, "anos": years, "campeonato": championship or None, "ano": year}}}
 
 
 @public_router.get("/achievements")
