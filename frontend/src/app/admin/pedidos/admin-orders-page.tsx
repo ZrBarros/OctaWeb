@@ -62,7 +62,12 @@ export function AdminOrdersPage() {
   async function saveStatus() {
     if (!selectedOrder || selectedOrder.status === draftStatus) return;
     const apiStatus: Record<OrderStatus, string> = { Pendente: "PENDENTE", Confirmado: "CONFIRMADO", "Em separação": "EM_SEPARACAO", "Disponível para retirada": "DISPONIVEL_RETIRADA", Entregue: "ENTREGUE", Cancelado: "CANCELADO" };
-    try { await apiClient<ApiItem<ApiOrder>>(`/admin/orders/${selectedOrder.number}/status`, { method: "PATCH", auth: true, body: JSON.stringify({ status: apiStatus[draftStatus] }) }); setOrders((current) => current.map((order) => order.number === selectedOrder.number ? { ...order, status: draftStatus } : order)); setMessage(`Status do pedido #${selectedOrder.number} atualizado.`); setSelectedNumber(null); }
+    try {
+      const response = await apiClient<ApiItem<ApiOrder> & { meta?: { emailAgendado?: boolean } }>(`/admin/orders/${selectedOrder.number}/status`, { method: "PATCH", auth: true, body: JSON.stringify({ status: apiStatus[draftStatus] }) });
+      setOrders((current) => current.map((order) => order.number === selectedOrder.number ? { ...order, status: draftStatus } : order));
+      setMessage(`Status do pedido #${selectedOrder.number} atualizado.${response.meta?.emailAgendado ? " O cliente será avisado por e-mail." : " Envio de e-mail desativado (SMTP não configurado)."}`);
+      setSelectedNumber(null);
+    }
     catch (reason) { setMessage(reason instanceof Error ? reason.message : "Não foi possível atualizar o pedido."); }
   }
 

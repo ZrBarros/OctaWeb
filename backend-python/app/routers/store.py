@@ -1,12 +1,15 @@
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, BackgroundTasks, Query, status
 
+from app.config import get_settings
 from app.dependencies import AdminUser, CurrentUser, DbSession
 from app.errors import not_found
 from app.repositories.store import StoreRepository
 from app.schemas import CreateOrderInput, ProductInput, UpdateOrderStatusInput
 from app.serializers import order, product
+from app.services.mail import MailService
+from app.services.order_notifications import PedidoResumo
 from app.services.store import StoreService
 from app.utils import page_result
 
@@ -94,6 +97,11 @@ def admin_order(item_id: int, actor: AdminUser, db: DbSession) -> dict:
 
 
 @admin_router.patch("/orders/{item_id}/status")
-def update_order_status(item_id: int, data: UpdateOrderStatusInput, actor: AdminUser, db: DbSession) -> dict:
-    return {"data": order(StoreService(StoreRepository(db)).update_order_status(item_id, data.status))}
+def update_order_status(item_id: int, data: UpdateOrderStatusInput, actor: AdminUser, db: DbSession, background_tasks: BackgroundTasks) -> dict:
+    item = StoreService(StoreRepository(db)).update_order_status(item_id, data.status)
+    mail = MailService(get_settings())
+    if mail.enabled:
+        # O envio acontece depois da resposta, para que um SMTP lento não atrase o painel.
+        background_tasks.add_task(mail.send_order_status, PedidoResumo.de_pedido(item))
+    return {"data": order(item), "meta": {"emailAgendado": mail.enabled}}
 
