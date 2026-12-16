@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     smtp_host: str | None = None
     smtp_port: int = 587
     smtp_secure: bool = False
+    smtp_starttls: bool = True
     smtp_user: str | None = None
     smtp_password: str | None = None
     smtp_from: str = "Octacore <nao-responda@octacore.local>"

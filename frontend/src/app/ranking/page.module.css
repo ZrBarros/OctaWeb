@@ -5,7 +5,19 @@
 .eyebrow i { width: 39px; height: 3px; border-radius: 3px; background: var(--orange); }
 .main h1 { margin: 0; font-size: clamp(33px, 3.4vw, 48px); font-weight: 900; line-height: 1.1; text-transform: uppercase; }
 .intro { margin: 11px 0 0; color: #c9bfcc; font-size: 15px; line-height: 1.5; }
-.demoNotice { display: inline-flex; margin: 18px 0 0; padding: 8px 12px; border: 1px solid #ff874461; border-radius: 999px; background: #ff874414; color: #ffbd92; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px; margin-top: 26px; }
+.filters label { display: grid; gap: 6px; min-width: 190px; }
+.filters label span { color: #c9bfcc; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+.filters select { min-height: 42px; padding: 0 40px 0 12px; appearance: none; border: 1px solid #a66bb45c; border-radius: 8px; background: #1a0d26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ff7f3f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 13px center / 14px; color: white; font: inherit; font-size: 13px; }
+.filters select:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.dataNotice { display: inline-flex; margin: 0; padding: 8px 12px; border: 1px solid #73d1a861; border-radius: 999px; background: #73d1a814; color: #a9e8cb; font-size: 11px; font-weight: 800; letter-spacing: .02em; }
+.statsLine { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 18px 0 0; color: #c9bfcc; font-size: 13px; }
+.statsLine strong { margin-left: 4px; color: white; font-weight: 900; }
+.record { margin-left: auto; color: #c5b7ca; font-size: 12px; font-weight: 800; white-space: nowrap; }
+.record + .points { margin-left: 18px; }
+.emptyState { margin: 24px 0 0; color: #c9bfcc; font-size: 13px; }
+.formula { margin: 26px 0 0; color: #9d8fa3; font-size: 11px; line-height: 1.5; }
+.performanceLabel a:hover { text-decoration: underline; }
 .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 42px; }
 .summaryCard, .rankingPanel, .performancePanel { min-width: 0; border: 1px solid #a66bb43d; border-radius: 16px; background: linear-gradient(155deg, #281331d9 0%, #1a0d26e8 68%, #160a22ef 100%); box-shadow: inset 0 1px 0 #ffffff0d, 0 18px 34px -27px #000b; }
 .summaryCard { min-height: 143px; padding: 27px; }
@@ -38,4 +50,4 @@
 @supports ((backdrop-filter: blur(14px)) or (-webkit-backdrop-filter: blur(14px))) { .summaryCard, .rankingPanel, .performancePanel { -webkit-backdrop-filter: blur(14px) saturate(110%); backdrop-filter: blur(14px) saturate(110%); } }
 @media (prefers-reduced-transparency: reduce) { .summaryCard, .rankingPanel, .performancePanel { background: #1f112a; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (max-width: 900px) { .summary { gap: 12px; } .summaryCard { padding: 21px; } .panels { grid-template-columns: 1fr; gap: 18px; } }
-@media (max-width: 620px) { .main { min-height: 0; padding: 50px 0 72px; } .container { width: min(100% - 32px, 1280px); } .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; } .summaryCard { min-height: 116px; padding: 19px; } .summaryCard strong { font-size: 35px; } .summaryCard h2 { font-size: 12px; } .panels { margin-top: 18px; } .rankingPanel, .performancePanel { padding: 20px; } .panels h2 { font-size: 16px; } .rankingList li { gap: 8px; padding: 8px; } .rankingList strong, .points { font-size: 11px; } .position { flex-basis: 19px; font-size: 14px; } .teamMark, .teamMark img { width: 27px; height: 27px; } }
+@media (max-width: 620px) { .filters label { flex: 1 1 140px; min-width: 0; } .record { font-size: 11px; } .record + .points { margin-left: 10px; } .main { min-height: 0; padding: 50px 0 72px; } .container { width: min(100% - 32px, 1280px); } .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 32px; } .summaryCard { min-height: 116px; padding: 19px; } .summaryCard strong { font-size: 35px; } .summaryCard h2 { font-size: 12px; } .panels { margin-top: 18px; } .rankingPanel, .performancePanel { padding: 20px; } .panels h2 { font-size: 16px; } .rankingList li { gap: 8px; padding: 8px; } .rankingList strong, .points { font-size: 11px; } .position { flex-basis: 19px; font-size: 14px; } .teamMark, .teamMark img { width: 27px; height: 27px; } }

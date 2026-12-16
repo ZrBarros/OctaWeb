@@ -8,7 +8,14 @@ export type ApiMember = { id: number; slug: string; nome: string; curso?: string
 export type ApiEvent = { id: number; slug: string; titulo: string; descricao?: string | null; tipo: string; dataHora: string; local: string; imagemUrl?: string | null; modalidadeId?: number | null; modalidade?: ApiModality | null; resultado?: ApiResult | null };
 export type ApiEventAttendance = { count: number; confirmedByMe: boolean; attendees: { id: number; name: string }[] };
 export type ApiResult = { id: number; modalidadeId: number; eventoId?: number | null; adversario: string; placarOcta: number; placarAdversario: number; campeonato?: string | null; data: string; destaqueHome: boolean; modalidade: ApiModality; evento?: ApiEvent | null };
-export type ApiAchievement = { id: number; titulo: string; campeonato: string; colocacao: string; ano: number; descricao?: string | null; modalidadeId?: number | null; modalidade?: ApiModality | null };
+export type ApiPerformance = { jogos: number; vitorias: number; empates: number; derrotas: number; pontos: number; pontosPro: number; pontosContra: number; saldo: number; aproveitamento: number };
+export type ApiResultsStats = {
+  resumo: ApiPerformance;
+  porModalidade: (ApiPerformance & { modalidadeId: number; nome: string; slug: string })[];
+  porAdversario: (ApiPerformance & { adversario: string })[];
+  filtros: { campeonatos: string[]; anos: number[]; campeonato: string | null; ano: number | null };
+};
+export type ApiAchievement ={ id: number; titulo: string; campeonato: string; colocacao: string; ano: number; descricao?: string | null; modalidadeId?: number | null; modalidade?: ApiModality | null };
 export type ApiMilestone = { id: number; ano: number; titulo: string; descricao?: string | null; ordem: number };
 export type ApiGalleryPhoto = { id: number; imageUrl: string; description: string; caption?: string | null; createdAt: string };
 export type ApiVariation = { id: number; produtoId: number; tamanho: string; estoque: number };
